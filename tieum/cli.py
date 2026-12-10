@@ -15,6 +15,8 @@ from .graph import run_event
 from .replay import replay_model
 from .runtime import RunContext
 
+from . import baseline
+
 SCENARIOS_PATH = REPO_ROOT / "data" / "scenarios.json"
 
 
@@ -39,7 +41,7 @@ def save_state(workspace: Path, state: dict) -> None:
     _state_path(workspace).write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def make_context(workspace: Path, event_path: str, profile_path: str) -> RunContext:
+def make_context(workspace: Path, event_path: str, profile_path: str, policy_mode: str = "on") -> RunContext:
     event = load_event(REPO_ROOT / event_path)
     profile = load_profile(REPO_ROOT / profile_path)
     commitments = apply_overrides(load_calendar(REPO_ROOT / "data" / "calendar.ics"), load_state(workspace)["commitments"])
@@ -53,11 +55,17 @@ def make_context(workspace: Path, event_path: str, profile_path: str) -> RunCont
         places=places,
         state=load_state(workspace),
         profile_label=f"{profile.name} ({Path(profile_path).stem})",
+        policy_mode=policy_mode,
     )
 
 
-def run_scenario(scenario: dict, workspace: Path, live_model: str | None = None) -> dict:
-    ctx = make_context(workspace, scenario["event"], scenario.get("profile", "data/profile.json"))
+def run_scenario(
+    scenario: dict,
+    workspace: Path,
+    live_model: str | None = None,
+    policy_mode: str = "on",
+) -> dict:
+    ctx = make_context(workspace, scenario["event"], scenario.get("profile", "data/profile.json"), policy_mode=policy_mode)
     policy = scenario.get("approver", "approve")
 
     def approver(request: dict) -> str:
@@ -65,6 +73,11 @@ def run_scenario(scenario: dict, workspace: Path, live_model: str | None = None)
 
     if live_model:
         model = live_model
+    elif policy_mode == "off":
+        # 비교군: 카세트 대신 '항상 알림' 대본을 쓴다. 그래프·도구·승인은 그대로다.
+        target = ctx.target
+        day = (target.start.date() if target else ctx.event.received_at.date()).isoformat()
+        model = baseline.always_notify_model(day, ctx.event.event_id, ctx.event.linked_uid or "")
     else:
         model = replay_model(REPO_ROOT / scenario["cassette"])
     result = run_event(ctx, model, approver=approver)
@@ -75,6 +88,7 @@ def run_scenario(scenario: dict, workspace: Path, live_model: str | None = None)
     record = {
         "scenario": scenario["key"],
         "at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "policy_mode": policy_mode,
         **{k: result[k] for k in ("run_id", "closed", "decision", "facts", "artifacts")},
     }
     with (workspace / "last_runs.jsonl").open("a", encoding="utf-8") as fh:
@@ -106,7 +120,61 @@ def cmd_demo(args: argparse.Namespace) -> int:
     print()
     print(f"시나리오 {len(rows)}건 · 기대 일치 {len(rows) - failures}건 · 불일치 {failures}건")
     print(f"실행 기록: {base}")
+    print("비교군(정책 OFF · 항상 알림): tieum baseline")
     return 0 if failures == 0 else 1
+
+
+def cmd_baseline(args: argparse.Namespace) -> int:
+    """같은 8장면을 정책 ON/OFF 두 번 돌려 개입 건수를 센다."""
+    base = Path(args.workspace).resolve()
+    if base.exists() and not args.keep:
+        shutil.rmtree(base)
+    base.mkdir(parents=True, exist_ok=True)
+
+    rows: list[dict] = []
+    for index, scenario in enumerate(load_scenarios(), start=1):
+        workspace_key = scenario.get("workspace", "main")
+        on_ws = base / "policy-on" / workspace_key
+        off_ws = base / "policy-off" / workspace_key
+        on_ws.mkdir(parents=True, exist_ok=True)
+        off_ws.mkdir(parents=True, exist_ok=True)
+        on = run_scenario(scenario, on_ws, live_model=args.live, policy_mode="on")
+        off = run_scenario(scenario, off_ws, live_model=args.live, policy_mode="off")
+        row = {
+            "index": f"{index:02d}",
+            "key": scenario["key"],
+            "title": scenario["title"],
+            "on": on["decision"],
+            "off": off["decision"],
+            "on_facts": on.get("facts"),
+            "off_facts": off.get("facts"),
+        }
+        row["why"] = baseline.blocked_why(row)
+        rows.append(row)
+        print(
+            f"{row['index']} {scenario['key']:<30} "
+            f"ON {(on['decision'] or {}).get('decision'):<6}/{(on['decision'] or {}).get('reason_code'):<20} "
+            f"OFF {(off['decision'] or {}).get('decision'):<6}/{(off['decision'] or {}).get('reason_code'):<14} "
+            f"{row['why']}"
+        )
+
+    totals = baseline.summarise(rows)
+    print()
+    print(
+        f"지금 말을 건 장면: 정책 ON {totals['on_spoken']}/{totals['scenes']} "
+        f"vs 정책 OFF {totals['off_spoken']}/{totals['scenes']}"
+    )
+    print(f"조용히 넘긴 장면: ON {totals['on_silent']} vs OFF {totals['off_silent']} · 조용시간 보류: ON {totals['on_deferred']} vs OFF {totals['off_deferred']}")
+    print(f"승인 후 실제 발송: ON {totals['on_sent']} vs OFF {totals['off_sent']}")
+
+    payload = {"generated_at": datetime.now().astimezone().isoformat(timespec="seconds"), "totals": totals, "rows": rows}
+    (base / "comparison.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    target = Path(args.out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(baseline.comparison_markdown(rows, totals), encoding="utf-8")
+    print(f"비교표: {target}")
+    print(f"실행 기록: {base}")
+    return 0
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -208,6 +276,13 @@ def build_parser() -> argparse.ArgumentParser:
     scenarios = sub.add_parser("scenarios", help="시나리오 목록")
     scenarios.set_defaults(func=cmd_scenarios)
 
+    baseline_cmd = sub.add_parser("baseline", help="정책 ON vs OFF(항상 알림) 비교군 실행")
+    baseline_cmd.add_argument("--workspace", default="runs/baseline", help="두 실행을 남길 폴더")
+    baseline_cmd.add_argument("--out", default="docs/정책off-비교군.md", help="비교표 마크다운 경로")
+    baseline_cmd.add_argument("--keep", action="store_true", help="기존 실행 폴더를 지우지 않는다")
+    baseline_cmd.add_argument("--live", default=None, help="실제 모델 이름(예: claude-sonnet-4-5). API 키 필요")
+    baseline_cmd.set_defaults(func=cmd_baseline)
+
     records = sub.add_parser("records", help="실행 기록을 문서로 모은다")
     records.add_argument("--workspace", default="runs/demo")
     records.add_argument("--out", default="docs/run-records.md")
@@ -217,7 +292,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.command == "demo" and args.live and not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("OPENAI_API_KEY"):
+    if args.command in {"demo", "baseline"} and args.live and not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("OPENAI_API_KEY"):
         print("--live 는 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY 가 필요합니다.", file=sys.stderr)
         return 2
     return args.func(args)

@@ -18,9 +18,9 @@
 
 ---
 
-<!-- main/runs/evt-01-710c5f/run.md -->
+<!-- main/runs/evt-01-26de86/run.md -->
 
-## 실행 기록 · evt-01-710c5f
+## 실행 기록 · evt-01-26de86
 
 - 사건: `evt-01` · [안내] 3/13 11:00 온보딩 콜 장소 변경
 - 도착: 2026-03-13T09:40+09:00 (mail_export)
@@ -46,9 +46,9 @@
 
 ---
 
-<!-- main/runs/evt-02-23be1d/run.md -->
+<!-- main/runs/evt-02-013729/run.md -->
 
-## 실행 기록 · evt-02-23be1d
+## 실행 기록 · evt-02-013729
 
 - 사건: `evt-02` · [변경] 3/12 14:00 한빛테크 정기 미팅 장소 안내
 - 도착: 2026-03-12T09:12+09:00 (mail_export)
@@ -87,14 +87,14 @@
 - send_reply: **approve** (user) 승인 게이트
 
 ### 결과물
-- `runs/evt-02-23be1d/plan-2026-03-12.md`
-- `runs/evt-02-23be1d/reply-mtg-hanbit-0312.md`
+- `runs/evt-02-013729/plan-2026-03-12.md`
+- `runs/evt-02-013729/reply-mtg-hanbit-0312.md`
 
 ---
 
-<!-- main/runs/evt-03-b4f8bc/run.md -->
+<!-- main/runs/evt-03-45cff0/run.md -->
 
-## 실행 기록 · evt-03-b4f8bc
+## 실행 기록 · evt-03-45cff0
 
 - 사건: `evt-03` · [변경] 3/12 14:00 한빛테크 정기 미팅 장소 안내
 - 도착: 2026-03-12T09:41+09:00 (mail_export)
@@ -120,9 +120,9 @@
 
 ---
 
-<!-- main/runs/evt-04-8d69e2/run.md -->
+<!-- main/runs/evt-04-5e9fe4/run.md -->
 
-## 실행 기록 · evt-04-8d69e2
+## 실행 기록 · evt-04-5e9fe4
 
 - 사건: `evt-04` · [알림] 오늘 18:30 팀 회고
 - 도착: 2026-03-12T17:50+09:00 (calendar_notice)
@@ -147,9 +147,9 @@
 
 ---
 
-<!-- main/runs/evt-05-3c83d2/run.md -->
+<!-- main/runs/evt-05-114f24/run.md -->
 
-## 실행 기록 · evt-05-3c83d2
+## 실행 기록 · evt-05-114f24
 
 - 사건: `evt-05` · [조정] 3/12 한빛테크 미팅 30분 순연 제안
 - 도착: 2026-03-12T10:05+09:00 (mail_export)
@@ -182,14 +182,14 @@
 - send_reply: **reject** (user) 승인 게이트
 
 ### 결과물
-- `runs/evt-05-3c83d2/plan-2026-03-12.md`
-- `runs/evt-05-3c83d2/reply-mtg-hanbit-0312.md`
+- `runs/evt-05-114f24/plan-2026-03-12.md`
+- `runs/evt-05-114f24/reply-mtg-hanbit-0312.md`
 
 ---
 
-<!-- main/runs/evt-06-ba28df/run.md -->
+<!-- main/runs/evt-06-74be8c/run.md -->
 
-## 실행 기록 · evt-06-ba28df
+## 실행 기록 · evt-06-74be8c
 
 - 사건: `evt-06` · [변경] 3/13 15:00 제안 리뷰 장소 안내
 - 도착: 2026-03-12T22:38+09:00 (mail_export)
@@ -217,13 +217,13 @@
 - `close_run` ← {'decision': 'held', 'reason_code': 'quiet_hours', 'summary': '내일 15:00 제안 리뷰 장소가 성남으로 바뀌어 27분 부족하지만, 도착 시각이 조용시간이라 07:3
 
 ### 결과물
-- `runs/evt-06-ba28df/hold-evt-06.md`
+- `runs/evt-06-74be8c/hold-evt-06.md`
 
 ---
 
-<!-- ab-default/runs/evt-07-4d98cc/run.md -->
+<!-- ab-default/runs/evt-07-e81b8a/run.md -->
 
-## 실행 기록 · evt-07-4d98cc
+## 실행 기록 · evt-07-e81b8a
 
 - 사건: `evt-07` · [변경] 3/17 15:00 킥오프 장소 안내
 - 도착: 2026-03-16T16:20+09:00 (mail_export)
@@ -258,14 +258,14 @@
 - send_reply: **approve** (user) 승인 게이트
 
 ### 결과물
-- `runs/evt-07-4d98cc/plan-2026-03-17.md`
-- `runs/evt-07-4d98cc/reply-mtg-kickoff-0317.md`
+- `runs/evt-07-e81b8a/plan-2026-03-17.md`
+- `runs/evt-07-e81b8a/reply-mtg-kickoff-0317.md`
 
 ---
 
-<!-- ab-fast/runs/evt-07-ca0c28/run.md -->
+<!-- ab-fast/runs/evt-07-df5d0d/run.md -->
 
-## 실행 기록 · evt-07-ca0c28
+## 실행 기록 · evt-07-df5d0d
 
 - 사건: `evt-07` · [변경] 3/17 15:00 킥오프 장소 안내
 - 도착: 2026-03-16T16:20+09:00 (mail_export)

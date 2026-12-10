@@ -8,6 +8,10 @@
 2. 중복·이미 해결된 사건에는 행동하지 않는다.
 3. 실질 변화가 없으면 행동하지 않는다.
 4. 조용시간에는 알리지 않고 보류한다(긴급하지 않을 때).
+
+`policy_mode="off"` 는 비교군(`tieum baseline`) 전용이다. 위 규칙 2~4를 끄고
+양수 여백도 막지 않아, 같은 사건을 '항상 알릴 거리'로 본다(중복·해결·조용시간·여백
+판정 없음). 승인 게이트와 도구·기록은 그대로 둔다.
 """
 
 from __future__ import annotations
@@ -65,21 +69,32 @@ def compute_facts(
     places: dict,
     state: dict,
     now: datetime | None = None,
+    policy_mode: str = "on",
 ) -> Facts:
-    """원문 주장(claimed)을 캘린더·이력과 대조해 사실을 만든다."""
+    """원문 주장(claimed)을 캘린더·이력과 대조해 사실을 만든다.
+
+    policy_mode="off" 는 비교군용이다. 중복·해결·조용시간 판정을 끄고, 실질 변화가
+    없어도 멈추지 않는다. 계산된 값(이동·여백)은 그대로 남겨 표에 함께 보여 준다.
+    """
     now = now or event.received_at
+    strict = policy_mode != "off"
     facts = Facts(event_id=event.event_id, uid=event.linked_uid)
     key = event_key(event)
-    facts.duplicate = key in state.get("processed", {})
-    facts.quiet = _in_quiet_hours(event.received_at, profile.preferences.quiet_hours)
+    facts.duplicate = key in state.get("processed", {}) if strict else False
+    facts.quiet = _in_quiet_hours(event.received_at, profile.preferences.quiet_hours) if strict else False
+    if not strict:
+        facts.notes.append("정책 OFF 비교군: 중복·해결·조용시간·여백 판정 없이 모든 사건을 알림 대상으로 봅니다.")
 
     target = next((c for c in commitments if c.uid == event.linked_uid), None)
     if target is None:
         facts.notes.append("연결된 일정을 캘린더에서 찾지 못했습니다.")
         return facts
     if target.status == "CANCELLED":
-        facts.resolved = True
-        facts.notes.append(f"'{target.title}' 은(는) 이미 취소된 일정입니다.")
+        if strict:
+            facts.resolved = True
+            facts.notes.append(f"'{target.title}' 은(는) 이미 취소된 일정입니다.")
+        else:
+            facts.notes.append(f"'{target.title}' 은(는) 취소된 일정이지만 비교군은 알림 대상으로 봅니다.")
 
     claimed = event.claimed
     if claimed.get("status") == "cancelled":
@@ -100,7 +115,8 @@ def compute_facts(
 
     if facts.change_kind == "none":
         facts.notes.append("원문의 주장이 현재 캘린더와 같습니다.")
-        return facts
+        if strict:
+            return facts
     if facts.duplicate:
         facts.notes.append("같은 통지를 이미 처리했습니다.")
         return facts

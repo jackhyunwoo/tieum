@@ -53,9 +53,9 @@ SOFT = colors.HexColor("#f4f6f9")
 
 H1 = ParagraphStyle("h1", fontName="NanumBold", fontSize=19, leading=25, textColor=INK, spaceAfter=6)
 SUB = ParagraphStyle("sub", fontName="Nanum", fontSize=9, leading=14, textColor=MUTED, spaceAfter=2)
-H2 = ParagraphStyle("h2", fontName="NanumBold", fontSize=13.5, leading=19, textColor=INK, spaceBefore=16, spaceAfter=6)
+H2 = ParagraphStyle("h2", fontName="NanumBold", fontSize=13.5, leading=18, textColor=INK, spaceBefore=14, spaceAfter=5)
 H3 = ParagraphStyle("h3", fontName="NanumBold", fontSize=11, leading=16, textColor=INK, spaceBefore=9, spaceAfter=3)
-BODY = ParagraphStyle("body", fontName="Nanum", fontSize=10, leading=17, textColor=INK, spaceAfter=4, alignment=TA_LEFT)
+BODY = ParagraphStyle("body", fontName="Nanum", fontSize=10, leading=16.2, textColor=INK, spaceAfter=3.4, alignment=TA_LEFT)
 BULLET = ParagraphStyle("bullet", parent=BODY, leftIndent=11, bulletIndent=2, spaceAfter=2)
 QUOTE = ParagraphStyle("quote", parent=BODY, leftIndent=10, textColor=MUTED, borderPadding=4, spaceBefore=2, spaceAfter=6)
 CODE = ParagraphStyle("code", fontName="Nanum", fontSize=8.4, leading=12.4, textColor=colors.HexColor("#22303f"))
@@ -64,6 +64,8 @@ CELL_H = ParagraphStyle("cellh", fontName="NanumBold", fontSize=8.8, leading=13,
 
 
 def inline(text: str) -> str:
+    # NanumGothic 에는 U+2212(빠진 기호)가 없어 글리프가 사라진다 — 여백 −110분이 110분으로 보이면 안 된다.
+    text = text.replace("\u2212", "-")
     text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     codes: list[str] = []
 
@@ -125,7 +127,7 @@ def build() -> int:
                 block.append(lines[index])
                 index += 1
             story.append(Spacer(1, 2))
-            story.append(Preformatted("\n".join(block), CODE, maxLineLength=110))
+            story.append(Preformatted("\n".join(block).replace("\u2212", "-"), CODE, maxLineLength=110))
             story.append(Spacer(1, 6))
             index += 1
             continue

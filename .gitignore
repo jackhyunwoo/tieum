@@ -8,3 +8,6 @@ scratch/
 dist/
 build/
 .DS_Store
+aifactory-submitted*.png
+aifactory-submitted*.pdf
+video/

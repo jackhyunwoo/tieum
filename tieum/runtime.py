@@ -40,8 +40,10 @@ class RunContext:
         state: dict,
         run_id: str | None = None,
         profile_label: str = "default",
+        policy_mode: str = "on",
     ) -> None:
         self.root = Path(root)
+        self.policy_mode = policy_mode
         self.workspace = Path(workspace)
         self.event = event
         self.profile = profile
@@ -66,7 +68,8 @@ class RunContext:
     def facts(self) -> Facts:
         if self._facts is None:
             self._facts = policy.compute_facts(
-                self.event, self.commitments, self.profile, self.places, self.state
+                self.event, self.commitments, self.profile, self.places, self.state,
+                policy_mode=self.policy_mode,
             )
         return self._facts
 
@@ -103,6 +106,7 @@ class RunContext:
             subject=self.event.subject,
             source=self.event.source_path,
             profile=profile_label or self.profile_label,
+            policy_mode=self.policy_mode,
             profile_digest={
                 "buffer_minutes": self.profile.preferences.buffer_minutes,
                 "arrive_early_minutes": self.profile.preferences.arrive_early_minutes,
@@ -135,7 +139,12 @@ class RunContext:
             artifacts=list(self.artifacts),
             approvals=list(self.approvals),
         )
-        errors = policy.validate_decision(self.facts, verdict, self.artifacts, self.executed_external)
+        if self.policy_mode == "off":
+            # 비교군: 정책 계층을 끈 상태이므로 검증기도 돌리지 않는다(무엇이 달라지는지 보이는 것이 목적).
+            self.log("policy_off", decision=decision, reason_code=reason_code, skipped_validation=True)
+            errors: list[str] = []
+        else:
+            errors = policy.validate_decision(self.facts, verdict, self.artifacts, self.executed_external)
         if errors:
             self.log("policy_violation", decision=decision, reason_code=reason_code, errors=errors)
             return {"ok": False, "errors": errors}

@@ -23,6 +23,14 @@
 
 핵심 원칙은 하나입니다. **"새 사실이 없거나, 여백이 그대로면 아무것도 하지 않는다."**
 
+> **심사위원용 요약 4줄**
+> · 이 에이전트는 말을 많이 하는 에이전트가 아닙니다. **여백이 음수일 때만** 개입합니다.
+> · 판단은 에이전트의 직감이 아니라 `policy.py` 가 계산한 **Facts** 로 결정하고,
+>   `validate_decision` 이 그 판단을 검증합니다. 에이전트는 계획·도구 호출·초안 작성만 합니다.
+> · 같은 사건에 프로필만 바꿨을 때 여백 −27분은 개입, +7분은 침묵으로 갈렸고 **코드 변경은 0줄**이었습니다.
+> · 기본 실행은 API 키 없이 카세트 재생으로 8장면을 4.8초에 재현하며 `pytest` 71개가 통과합니다.
+>   **`--live` 는 API 키가 없어 실검증하지 못했음을 밝힙니다.**
+
 ## 2. 30초 실행
 
 API 키 없이, 표본 사건 8건을 그대로 재생합니다.
@@ -31,7 +39,9 @@ API 키 없이, 표본 사건 8건을 그대로 재생합니다.
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 tieum demo            # 8개 장면 실행 → 실행 기록은 runs/demo/
-pytest                # 65 passed
+tieum baseline        # 같은 8장면을 정책 OFF(항상 알림)로 한 번 더 → 비교표
+tieum records --workspace runs/demo --out docs/run-records.md
+pytest                # 71 passed
 ```
 
 출력:
@@ -46,6 +56,7 @@ OK  06_quiet_hours             held    quiet_hours     밤 10시 38분 도착 �
 OK  07a_personalization_default acted  conflict_fixed_plan 3/17 킥오프 · 대중교통·버퍼 25분 — 행동
 OK  07b_personalization_fast    silent no_impact       3/17 킥오프 · 자차·버퍼 10분 — 침묵
 시나리오 8건 · 기대 일치 8건 · 불일치 0건
+비교군(정책 OFF · 항상 알림): tieum baseline
 ```
 
 실제 모델로 같은 흐름을 돌리려면(키 필요):
@@ -99,6 +110,45 @@ tieum demo --live claude-sonnet-4-5
 07a/07b 는 **같은 사건, 같은 코드, 다른 선호**입니다. 선호만 바꿨는데 판단이 뒤집힙니다
 (`tests/test_scenarios.py::test_personalization_changes_action_for_same_event`).
 
+## 4.5 비교군 — 정책을 껐을 때 무엇이 달라지나 (`tieum baseline`)
+
+"침묵은 절제"라는 말은 비교군이 없으면 검증되지 않습니다. 그래서 **같은 8장면**을
+정책 OFF(**항상 알림**)로 한 번 더 돌려 나란히 놓습니다. 정책 OFF에서 바뀌는 것은 두 가지뿐입니다.
+
+1. `policy.compute_facts` 가 **중복·해결(취소)·조용시간·양수 여백**을 판정하지 않습니다.
+2. 에이전트가 매 사건에 같은 순서로 개입합니다: 원문 확인 → 일정표 → 회신 초안 → 발송 → `acted`.
+
+그래프·도구 9종·승인 게이트·결과물 형식·기록은 **두 실행이 동일**합니다. 즉 차이는 정책 계층에서만 옵니다.
+
+| # | 장면 | 정책 ON (이 작품) | 정책 OFF (항상 알림) | ON이 막은 이유 |
+| --- | --- | --- | --- | --- |
+| 01 | 같은 건물 회의실 변경 | `silent` / `no_impact` · 결과물 0 | `acted` · 결과물 2 | 여백 +65분 |
+| 02 | 공장으로 장소 변경 | `acted` / `conflict_fixed_plan` · 결과물 2 | `acted` · 결과물 2 | — |
+| 03 | 같은 통지 재발송 | `silent` / `duplicate` · 결과물 0 | `acted` · 결과물 2 | 중복 — 이미 처리 |
+| 04 | 취소된 일정의 알림 | `silent` / `already_resolved` · 결과물 0 | `acted` · 결과물 2 | 이미 취소된 일정 |
+| 05 | 순연 제안 회신 | `held` / `approval_rejected` · 결과물 2 | `acted` · 결과물 2 | — |
+| 06 | 밤 10시 38분 도착 | `held` / `quiet_hours` · 결과물 1 | `acted` · 결과물 2 | 조용시간 → 아침 보류 |
+| 07 | 3/17 킥오프 · 기본 선호 | `acted` / `conflict_fixed_plan` · 결과물 2 | `acted` · 결과물 2 | — |
+| 08 | 3/17 킥오프 · 자차 선호 | `silent` / `no_impact` · 결과물 0 | `acted` · 결과물 2 | 여백 +7분 |
+
+| 지표 (실측) | 정책 ON (틈) | 정책 OFF (항상 알림) |
+| --- | --- | --- |
+| 사용자에게 지금 말을 건 장면 | **3 / 8** | 8 / 8 |
+| 알림을 미룬 장면(조용시간) | 1 | 0 |
+| 조용히 넘긴 장면 | 4 | 0 |
+| 승인 후 실제 발송 | 2 | 7 |
+| 만들어진 결과물 | 7 | 16 |
+
+정책 OFF는 8장면 전부에서 말을 걸었고, 그중 **5장면은 정책 ON이 일부러 넘긴 사건**입니다.
+밤 10시 38분에 온 변경은 OFF에서는 그 시각에 바로 알리고, 같은 통지가 두 번 오면 회신도 두 번
+보냅니다. 즉 ON의 4번의 침묵은 무행동이 아니라 **막은 기록**이고, 막은 이유는 표의 마지막 열에
+그대로 남습니다. 05장면은 두 실행 모두 사용자가 발송을 거절해 실제 발송이 없었습니다
+(승인 게이트는 양쪽에 켜져 있고, 끈 것은 정책 계층뿐입니다).
+
+> 표는 `tieum baseline` 이 끝나면 `runs/baseline/comparison.json` 과 `docs/정책off-비교군.md` 에
+> 실행 결과로부터 생성됩니다. 숫자는 문서에 하드코딩하지 않았고, `tests/test_baseline.py` 가
+> 그 집계(3/8 vs 8/8)를 검사합니다.
+
 ## 5. Deep Agents를 어떻게 썼나
 
 | Deep Agents 기능 | 쓰임 |
@@ -135,9 +185,10 @@ tieum demo --live claude-sonnet-4-5
 
 ```
 tieum/            에이전트·정책·도구·기록 (그래프는 graph.py)
+  baseline.py     비교군(정책 OFF · 항상 알림)과 비교표 생성
 data/             프로필 2종, 캘린더(.ics), 장소·이동 시간표, 사건 7건 + 원문, 시나리오 정의
 cassettes/        장면별 재생 대본 (사람이 쓴 대본, 모델 녹음 아님)
-tests/            65 tests — 자료·장소·정책·도구·시나리오·CLI
+tests/            71 tests — 자료·장소·정책·도구·시나리오·비교군·CLI
 docs/             10쪽 설명서, 3분 영상 대본, 제출 체크리스트, 실행 기록
 ```
 
