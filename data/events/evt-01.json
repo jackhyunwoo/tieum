@@ -1,0 +1,11 @@
+{
+  "event_id": "evt-01",
+  "received_at": "2026-03-13T09:40:00+09:00",
+  "channel": "mail_export",
+  "subject": "[안내] 3/13 11:00 온보딩 콜 장소 변경",
+  "body": "보낸사람: 김도현 <dohyun.kim@hanbit-example.com>\n3월 13일 11:00 파트너 온보딩 콜 장소가 사무실 3층 A회의실로 바뀌었습니다. 건물은 그대로이고 층만 달라졌습니다.",
+  "source_path": "data/events/raw/evt-01.eml.txt",
+  "linked_uid": "mtg-partner-0313",
+  "claimed": { "location": "사무실 3층 A회의실" },
+  "kind": "location_change"
+}

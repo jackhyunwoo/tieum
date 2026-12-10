@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tieum"
+version = "0.1.0"
+description = "틈 — 여백이 사라질 때만 말을 거는 개인 일정 비서 (Deep Agents)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "deepagents>=0.7.48",
+  "langgraph>=1.3",
+  "langchain-core>=1.9",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+live = ["langchain-anthropic>=1.9", "langchain-openai>=1.0"]
+
+[project.scripts]
+tieum = "tieum.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tieum"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

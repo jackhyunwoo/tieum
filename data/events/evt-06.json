@@ -1,0 +1,11 @@
+{
+  "event_id": "evt-06",
+  "received_at": "2026-03-12T22:38:00+09:00",
+  "channel": "mail_export",
+  "subject": "[변경] 3/13 15:00 제안 리뷰 장소 안내",
+  "body": "보낸사람: 최유진 <yujin.choi@newdawn-example.com>\n내일 15:00 제안 리뷰를 저희 본사(성남)에서 진행하고자 합니다. 시간은 그대로입니다.",
+  "source_path": "data/events/raw/evt-06.eml.txt",
+  "linked_uid": "mtg-proposal-0313",
+  "claimed": { "location": "한빛테크 본사(성남)" },
+  "kind": "location_change"
+}

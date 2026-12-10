@@ -1,0 +1,18 @@
+{
+  "label": "07b 3/17 킥오프 장소 변경 · 자차+버퍼 10분 선호 → 침묵",
+  "event_id": "evt-07",
+  "steps": [
+    { "call": "read_calendar", "args": { "day": "2026-03-17" } },
+    { "call": "read_event_source", "args": { "event_id": "evt-07" } },
+    { "call": "travel_minutes", "args": { "origin": "사무실", "destination": "한빛테크 본사(성남)" } },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "silent",
+        "reason_code": "no_impact",
+        "summary": "자차로 38분, 버퍼 10분이면 15:00에 도착 가능합니다. 선호 기준상 여유가 남아 알리지 않았습니다."
+      }
+    },
+    { "say": "자차 기준으로는 시간이 맞아서 굳이 알리지 않았습니다. 캘린더 장소만 갱신했습니다." }
+  ]
+}

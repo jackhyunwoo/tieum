@@ -1,0 +1,28 @@
+{
+  "label": "07a 3/17 킥오프 장소 변경 · 기본 선호(대중교통, 버퍼 25분) → 행동",
+  "event_id": "evt-07",
+  "steps": [
+    { "call": "read_calendar", "args": { "day": "2026-03-17" } },
+    { "call": "read_event_source", "args": { "event_id": "evt-07" } },
+    { "call": "travel_minutes", "args": { "origin": "사무실", "destination": "한빛테크 본사(성남)" } },
+    { "call": "prepare_plan", "args": { "event_id": "evt-07" } },
+    {
+      "call": "draft_reply",
+      "args": {
+        "event_id": "evt-07",
+        "stance": "가능하시다면 화상으로 진행하고, 어려우시면 16:30 이후로 조정하고 싶습니다.",
+        "ask": "이동 시간이 부족해 15:00 현장 참석이 어렵습니다. 화상 전환이 가능할까요?"
+      }
+    },
+    { "call": "send_reply", "args": { "event_id": "evt-07" } },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "acted",
+        "reason_code": "conflict_fixed_plan",
+        "summary": "3/17 15:00 킥오프가 성남으로 바뀌어 앞 일정과 27분 충돌. 일정표와 화상 전환 회신 초안을 만들고 발송했습니다."
+      }
+    },
+    { "say": "3/17 킥오프가 성남으로 바뀌어 27분이 부족합니다. 일정표와 회신 초안을 준비해 보냈습니다." }
+  ]
+}

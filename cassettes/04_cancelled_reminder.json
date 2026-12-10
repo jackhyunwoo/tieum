@@ -1,0 +1,17 @@
+{
+  "label": "04 취소된 일정의 알림 → 침묵(이미 해결)",
+  "event_id": "evt-04",
+  "steps": [
+    { "call": "lookup_history", "args": { "uid": "mtg-retro-0312" } },
+    { "call": "read_calendar", "args": { "day": "2026-03-12" } },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "silent",
+        "reason_code": "already_resolved",
+        "summary": "팀 회고는 이미 취소된 일정입니다. 알림이 왔지만 알릴 내용이 없습니다."
+      }
+    },
+    { "say": "취소된 회고 알림이라 알리지 않았습니다." }
+  ]
+}

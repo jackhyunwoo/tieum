@@ -1,0 +1,11 @@
+{
+  "event_id": "evt-04",
+  "received_at": "2026-03-12T17:50:00+09:00",
+  "channel": "calendar_notice",
+  "subject": "[알림] 오늘 18:30 팀 회고",
+  "body": "보낸사람: 캘린더 알림 <calendar@example.com>\n오늘 18:30 팀 회고가 예정되어 있습니다. 장소: 사무실",
+  "source_path": "data/events/raw/evt-04.eml.txt",
+  "linked_uid": "mtg-retro-0312",
+  "claimed": {},
+  "kind": "reminder"
+}

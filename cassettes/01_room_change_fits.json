@@ -1,0 +1,18 @@
+{
+  "label": "01 같은 건물 회의실 변경 → 침묵(영향 없음)",
+  "event_id": "evt-01",
+  "steps": [
+    { "call": "read_calendar", "args": { "day": "2026-03-13" } },
+    { "call": "read_event_source", "args": { "event_id": "evt-01" } },
+    { "call": "travel_minutes", "args": { "origin": "사무실", "destination": "사무실 3층 A회의실" } },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "silent",
+        "reason_code": "no_impact",
+        "summary": "같은 건물 안 회의실 변경이라 이동 시간이 늘지 않았습니다. 알리지 않고 캘린더 장소만 갱신했습니다."
+      }
+    },
+    { "say": "말 걸지 않았습니다. 이동 여유가 그대로라 회의실만 조용히 바꿔 뒀습니다." }
+  ]
+}

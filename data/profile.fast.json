@@ -1,0 +1,18 @@
+{
+  "name": "하린",
+  "role": "B2B 영업 담당 (6년 차)",
+  "goals": [
+    "고객 약속에 늦지 않는다",
+    "금요일 저녁은 가족 시간으로 비워 둔다"
+  ],
+  "preferences": {
+    "buffer_minutes": 10,
+    "arrive_early_minutes": 5,
+    "transport": "car",
+    "quiet_hours": ["21:30", "07:30"],
+    "notify_only_when_margin_drops": true
+  },
+  "hard_blocks": [
+    { "weekday": "FRI", "start": "19:00", "end": "23:59", "label": "가족 시간" }
+  ]
+}

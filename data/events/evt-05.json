@@ -1,0 +1,11 @@
+{
+  "event_id": "evt-05",
+  "received_at": "2026-03-12T10:05:00+09:00",
+  "channel": "mail_export",
+  "subject": "[조정] 3/12 한빛테크 미팅 30분 순연 제안",
+  "body": "보낸사람: 박세진 <sejin.park@hanbit-example.com>\n14:00 미팅을 14:30으로 30분 늦추고자 합니다. 장소는 제2공장(평택) 그대로입니다.",
+  "source_path": "data/events/raw/evt-05.eml.txt",
+  "linked_uid": "mtg-hanbit-0312",
+  "claimed": { "start": "2026-03-12T14:30", "location": "한빛테크 제2공장(평택)" },
+  "kind": "time_change"
+}

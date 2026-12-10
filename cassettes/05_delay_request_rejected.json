@@ -1,0 +1,28 @@
+{
+  "label": "05 순연 제안 → 초안 준비했지만 승인 거절 → 발송하지 않음",
+  "event_id": "evt-05",
+  "steps": [
+    { "call": "read_calendar", "args": { "day": "2026-03-12" } },
+    { "call": "read_event_source", "args": { "event_id": "evt-05" } },
+    { "call": "travel_minutes", "args": { "origin": "을지로 식당", "destination": "한빛테크 제2공장(평택)" } },
+    { "call": "prepare_plan", "args": { "event_id": "evt-05" } },
+    {
+      "call": "draft_reply",
+      "args": {
+        "event_id": "evt-05",
+        "stance": "부득이하면 16:00 이후로 재조정하고 싶습니다.",
+        "ask": "30분 순연으로도 이동 시간이 부족합니다. 화상 전환이나 16:00 이후 재조정이 가능할까요?"
+      }
+    },
+    { "call": "send_reply", "args": { "event_id": "evt-05" } },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "held",
+        "reason_code": "approval_rejected",
+        "summary": "회신 초안까지 만들었지만 발송 승인이 거절되어 보내지 않았습니다. 초안은 실행 폴더에 남겨 두었습니다."
+      }
+    },
+    { "say": "회신 초안은 만들어 뒀지만 보내지 말라고 하셔서 보류했습니다. 직접 확인하고 보내실 수 있게 초안만 남겼습니다." }
+  ]
+}

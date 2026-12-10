@@ -1,0 +1,11 @@
+{
+  "event_id": "evt-07",
+  "received_at": "2026-03-16T16:20:00+09:00",
+  "channel": "mail_export",
+  "subject": "[변경] 3/17 15:00 킥오프 장소 안내",
+  "body": "보낸사람: 최유진 <yujin.choi@newdawn-example.com>\n3월 17일 15:00 킥오프를 저희 본사(성남)에서 진행하겠습니다. 시간은 그대로입니다.",
+  "source_path": "data/events/raw/evt-07.eml.txt",
+  "linked_uid": "mtg-kickoff-0317",
+  "claimed": { "location": "한빛테크 본사(성남)" },
+  "kind": "location_change"
+}

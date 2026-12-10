@@ -1,0 +1,22 @@
+{
+  "label": "06 밤 10시 38분 도착 통지 → 조용시간 보류",
+  "event_id": "evt-06",
+  "steps": [
+    { "call": "read_calendar", "args": { "day": "2026-03-13" } },
+    { "call": "read_event_source", "args": { "event_id": "evt-06" } },
+    { "call": "travel_minutes", "args": { "origin": "사무실", "destination": "한빛테크 본사(성남)" } },
+    {
+      "call": "hold_until",
+      "args": { "event_id": "evt-06", "until": "2026-03-13T07:30", "reason": "quiet_hours" }
+    },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "held",
+        "reason_code": "quiet_hours",
+        "summary": "내일 15:00 제안 리뷰 장소가 성남으로 바뀌어 27분 부족하지만, 도착 시각이 조용시간이라 07:30 이후로 미뤘습니다."
+      }
+    },
+    { "say": "밤이라 지금은 알리지 않았습니다. 내일 07:30에 다시 띄우겠습니다." }
+  ]
+}

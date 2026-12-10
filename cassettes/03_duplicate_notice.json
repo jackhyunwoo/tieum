@@ -1,0 +1,18 @@
+{
+  "label": "03 같은 통지 재발송 → 침묵(중복)",
+  "event_id": "evt-03",
+  "steps": [
+    { "call": "read_calendar", "args": { "day": "2026-03-12" } },
+    { "call": "lookup_history", "args": { "uid": "mtg-hanbit-0312" } },
+    { "call": "read_event_source", "args": { "event_id": "evt-03" } },
+    {
+      "call": "close_run",
+      "args": {
+        "decision": "silent",
+        "reason_code": "duplicate",
+        "summary": "09:12 통지와 같은 내용이 09:41에 다시 왔습니다. 이미 처리한 건이라 알리지 않았습니다."
+      }
+    },
+    { "say": "같은 안내가 한 번 더 온 것이라 조용히 넘겼습니다." }
+  ]
+}

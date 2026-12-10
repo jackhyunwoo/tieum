@@ -1,0 +1,84 @@
+{
+  "scenarios": [
+    {
+      "key": "01_room_change_fits",
+      "title": "같은 건물 회의실 변경 — 여유 충분",
+      "event": "data/events/evt-01.json",
+      "cassette": "cassettes/01_room_change_fits.json",
+      "profile": "data/profile.json",
+      "approver": "approve",
+      "workspace": "main",
+      "expect": { "decision": "silent", "reason_code": "no_impact" }
+    },
+    {
+      "key": "02_factory_change_conflict",
+      "title": "공장으로 장소 변경 — 충돌, 일정표+회신 초안, 승인 후 발송",
+      "event": "data/events/evt-02.json",
+      "cassette": "cassettes/02_factory_change_conflict.json",
+      "profile": "data/profile.json",
+      "approver": "approve",
+      "workspace": "main",
+      "expect": { "decision": "acted", "reason_code": "conflict_fixed_plan", "approval": "approve" }
+    },
+    {
+      "key": "03_duplicate_notice",
+      "title": "같은 통지 재발송 — 중복",
+      "event": "data/events/evt-03.json",
+      "cassette": "cassettes/03_duplicate_notice.json",
+      "profile": "data/profile.json",
+      "approver": "approve",
+      "workspace": "main",
+      "expect": { "decision": "silent", "reason_code": "duplicate" }
+    },
+    {
+      "key": "04_cancelled_reminder",
+      "title": "취소된 일정의 알림 — 이미 해결",
+      "event": "data/events/evt-04.json",
+      "cassette": "cassettes/04_cancelled_reminder.json",
+      "profile": "data/profile.json",
+      "approver": "approve",
+      "workspace": "main",
+      "expect": { "decision": "silent", "reason_code": "already_resolved" }
+    },
+    {
+      "key": "05_delay_request_rejected",
+      "title": "순연 제안 회신 — 승인 거절",
+      "event": "data/events/evt-05.json",
+      "cassette": "cassettes/05_delay_request_rejected.json",
+      "profile": "data/profile.json",
+      "approver": "reject",
+      "workspace": "main",
+      "expect": { "decision": "held", "reason_code": "approval_rejected", "approval": "reject" }
+    },
+    {
+      "key": "06_quiet_hours",
+      "title": "밤 10시 38분 도착 — 조용시간 보류",
+      "event": "data/events/evt-06.json",
+      "cassette": "cassettes/06_quiet_hours.json",
+      "profile": "data/profile.json",
+      "approver": "approve",
+      "workspace": "main",
+      "expect": { "decision": "held", "reason_code": "quiet_hours" }
+    },
+    {
+      "key": "07a_personalization_default",
+      "title": "3/17 킥오프 · 기본 선호(대중교통·버퍼 25분) — 행동",
+      "event": "data/events/evt-07.json",
+      "cassette": "cassettes/07a_personalization_default.json",
+      "profile": "data/profile.json",
+      "approver": "approve",
+      "workspace": "ab-default",
+      "expect": { "decision": "acted", "reason_code": "conflict_fixed_plan" }
+    },
+    {
+      "key": "07b_personalization_fast",
+      "title": "3/17 킥오프 · 자차·버퍼 10분 선호 — 침묵",
+      "event": "data/events/evt-07.json",
+      "cassette": "cassettes/07b_personalization_fast.json",
+      "profile": "data/profile.fast.json",
+      "approver": "approve",
+      "workspace": "ab-fast",
+      "expect": { "decision": "silent", "reason_code": "no_impact" }
+    }
+  ]
+}
