@@ -88,7 +88,7 @@ def all_in_one(manual: Path, records: Path, sha: str) -> bytes:
 
 GUIDE = """# 틈 (Tieum) — 제출 안내 / Submission Guide
 
-**2026 LangChain Personal Agent Hackathon (AIFactory) — 2차 보완본**
+**2026 LangChain Personal Agent Hackathon (AIFactory) — 3차 보완본 (2026-12-13)**
 
 | 항목 | 내용 |
 | --- | --- |
@@ -149,6 +149,17 @@ pytest -q           # 71 passed
 이미 취소 1 · 조용시간 1). 05장면은 두 실행 모두 사용자가 발송을 거절해 실제 발송이 없었습니다
 (승인 게이트는 양쪽에 그대로 켜져 있습니다). 즉 침묵은 무행동이 아니라 **막은 기록**이고, 막은 이유는 설명서 7.5장과
 `docs/정책off-비교군.md` 표에 남습니다. 테스트 `tests/test_baseline.py` 가 이 집계를 검사합니다.
+
+## 이번 보완(2026-12-13) — 심사위원 30초 검증 구조
+
+설명서 1–2쪽과 README 상단을 "30초에 확인되는 순서"로 재배치했습니다. **코드·데이터·테스트 변경은 0줄**이고
+`pytest` 71개는 그대로 통과합니다.
+
+1. 제목·첫 문단: "사용자의 정책을 학습하고 필요한 순간에만 행동하는 개인 에이전트, 틈(Tieum)" + 3/8 vs 8/8 요약
+2. **개입하지 않아야 할 상황 5장면** 표(01·03·04·06·07b)와 데모 핵심 2장면(올바른 개입 02·07a / 올바른 무개입 03·04)
+3. `3/8 vs 8/8` 비교 실험표 — `runs/baseline/comparison.json` 실측 그대로
+4. `pytest` 71개를 7개 파일 성격별로 분류한 표(`--collect-only -q` 실측)
+5. Deep Agents 근거(`deepagents>=0.7.48`)와 그래프 흐름을 첫 쪽에 배치
 
 ## 심사 기준 대응
 
